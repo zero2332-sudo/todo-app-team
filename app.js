@@ -12,7 +12,6 @@ let nextId = tasks.length > 0
 
 let filter = 'all'; // 'all'（すべて） / 'active'（未完了） / 'done'（完了済み）
 let editingId = null; // 編集中のタスクのID（編集していないときは null）
-let filter = 'all'; // 今のフィルタ（all / active / done）
 let keyword = ''; // 検索の文字
 
 const form = document.getElementById('add-form');
@@ -94,6 +93,10 @@ function render() {
   sortedTasks.forEach((task) => {
     const li = document.createElement('li');
     if (task.done) li.classList.add('done');
+    // 期限を過ぎた未完了タスクを強調する（日付は YYYY-MM-DD の文字列で比べる）
+    const now = new Date();
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    if (!task.done && task.dueDate && task.dueDate < today) li.classList.add('overdue');
 
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
