@@ -58,6 +58,33 @@ h1 {
   color: #555;
 }
 
+.filters {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.filter-button {
+  padding: 6px 14px;
+  font-size: 14px;
+  border: 1px solid #ccc;
+  border-radius: 999px;
+  background: #fff;
+  color: #444;
+  cursor: pointer;
+}
+
+.filter-button:hover {
+  background: #f0f4ff;
+}
+
+.filter-button.is-active {
+  border-color: #2563eb;
+  background: #2563eb;
+  color: #fff;
+  font-weight: bold;
+}
+
 .task-list {
   list-style: none;
   margin: 0;
@@ -74,6 +101,11 @@ h1 {
 
 .task-list li.done .task-text {
   text-decoration: line-through;
+  color: #999;
+}
+
+.task-list li.empty {
+  justify-content: center;
   color: #999;
 }
 
