@@ -57,7 +57,24 @@ function render() {
 
   list.innerHTML = '';
 
-  const sortedTasks = [...tasks].sort((a, b) => {
+  // 選ばれているフィルタボタンにだけ is-active を付ける
+  filterButtons.forEach((button) => {
+    const isActive = button.dataset.filter === filter;
+    button.classList.toggle('is-active', isActive);
+    button.setAttribute('aria-pressed', String(isActive));
+  });
+
+  const visibleTasks = getVisibleTasks();
+
+  if (tasks.length > 0 && visibleTasks.length === 0) {
+    const empty = document.createElement('li');
+    empty.className = 'empty';
+    empty.textContent = '該当するタスクはありません';
+    list.appendChild(empty);
+  }
+
+  // フィルタで絞り込んだタスクを、期限が近い順に並び替える（期限なしは最後）
+  const sortedTasks = [...visibleTasks].sort((a, b) => {
     if (!a.dueDate && !b.dueDate) return 0;
     if (!a.dueDate) return 1;
     if (!b.dueDate) return -1;
@@ -136,7 +153,7 @@ function render() {
       render();
     });
 
-    li.append(checkbox, span, dueDate, deleteButton);
+    li.append(checkbox, titleElement, dueDate, editButton, deleteButton);
     list.appendChild(li);
   });
 
