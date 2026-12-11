@@ -7,6 +7,7 @@ let nextId = 1;
 
 const form = document.getElementById('add-form');
 const input = document.getElementById('task-input');
+const dueDateInput = document.getElementById('due-date-input');
 const list = document.getElementById('task-list');
 const count = document.getElementById('count');
 
@@ -15,16 +16,29 @@ form.addEventListener('submit', (event) => {
   const title = input.value.trim();
   if (!title) return;
 
-  tasks.push({ id: nextId, title: title, done: false });
+  tasks.push({
+    id: nextId,
+    title: title,
+    done: false,
+    dueDate: dueDateInput.value,
+  });
   nextId += 1;
   input.value = '';
+  dueDateInput.value = '';
   render();
 });
 
 function render() {
   list.innerHTML = '';
 
-  tasks.forEach((task) => {
+  const sortedTasks = [...tasks].sort((a, b) => {
+    if (!a.dueDate && !b.dueDate) return 0;
+    if (!a.dueDate) return 1;
+    if (!b.dueDate) return -1;
+    return new Date(a.dueDate) - new Date(b.dueDate);
+  });
+
+  sortedTasks.forEach((task) => {
     const li = document.createElement('li');
     if (task.done) li.classList.add('done');
 
@@ -40,6 +54,10 @@ function render() {
     span.className = 'task-text';
     span.textContent = task.title;
 
+    const dueDate = document.createElement('span');
+    dueDate.className = 'due-date';
+    dueDate.textContent = task.dueDate ? `期限: ${task.dueDate}` : '';
+
     const deleteButton = document.createElement('button');
     deleteButton.className = 'delete-button';
     deleteButton.textContent = '削除';
@@ -48,7 +66,7 @@ function render() {
       render();
     });
 
-    li.append(checkbox, span, deleteButton);
+    li.append(checkbox, span, dueDate, deleteButton);
     list.appendChild(li);
   });
 
