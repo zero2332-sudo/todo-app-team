@@ -1,8 +1,6 @@
-
- // かんたんTODOアプリ
+// かんたんTODOアプリ
 // 授業用の出発点です。わざとシンプルに作ってあります。
 // 改善は GitHub の Issue を1つずつ担当して進めてください。
-
 
 // 保存されたタスクを読み込む
 let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
@@ -12,12 +10,14 @@ let nextId = tasks.length > 0
   ? Math.max(...tasks.map(task => task.id)) + 1
   : 1;
 
+let filter = 'all'; // 'all'（すべて） / 'active'（未完了） / 'done'（完了済み）
 let editingId = null; // 編集中のタスクのID（編集していないときは null）
 let filter = 'all'; // 今のフィルタ（all / active / done）
 let keyword = ''; // 検索の文字
 
 const form = document.getElementById('add-form');
 const input = document.getElementById('task-input');
+const dueDateInput = document.getElementById('due-date-input');
 const list = document.getElementById('task-list');
 const count = document.getElementById('count');
 const filterButtons = document.querySelectorAll('.filter-button');
@@ -49,9 +49,15 @@ form.addEventListener('submit', (event) => {
   const title = input.value.trim();
   if (!title) return;
 
-  tasks.push({ id: nextId, title: title, done: false });
+  tasks.push({
+    id: nextId,
+    title: title,
+    done: false,
+    dueDate: dueDateInput.value,
+  });
   nextId += 1;
   input.value = '';
+  dueDateInput.value = '';
   render();
 });
 
@@ -77,7 +83,15 @@ function render() {
     list.appendChild(empty);
   }
 
-  visibleTasks.forEach((task) => {
+  // フィルタで絞り込んだタスクを、期限が近い順に並び替える（期限なしは最後）
+  const sortedTasks = [...visibleTasks].sort((a, b) => {
+    if (!a.dueDate && !b.dueDate) return 0;
+    if (!a.dueDate) return 1;
+    if (!b.dueDate) return -1;
+    return new Date(a.dueDate) - new Date(b.dueDate);
+  });
+
+  sortedTasks.forEach((task) => {
     const li = document.createElement('li');
     if (task.done) li.classList.add('done');
 
@@ -136,6 +150,10 @@ function render() {
       titleElement = span;
     }
 
+    const dueDate = document.createElement('span');
+    dueDate.className = 'due-date';
+    dueDate.textContent = task.dueDate ? `期限: ${task.dueDate}` : '';
+
     const deleteButton = document.createElement('button');
     deleteButton.className = 'delete-button';
     deleteButton.textContent = '削除';
@@ -145,7 +163,7 @@ function render() {
       render();
     });
 
-    li.append(checkbox, titleElement, editButton, deleteButton);
+    li.append(checkbox, titleElement, dueDate, editButton, deleteButton);
     list.appendChild(li);
   });
 
