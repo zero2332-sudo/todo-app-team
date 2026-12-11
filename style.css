@@ -113,6 +113,26 @@ h1 {
   flex: 1;
 }
 
+.edit-button {
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background: #fff;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+
+.edit-button:hover {
+  background: #eef4ff;
+}
+
+.edit-input {
+  flex: 1;
+  padding: 4px 8px;
+  font-size: 16px;
+  border: 1px solid #2563eb;
+  border-radius: 6px;
+}
+
 .delete-button {
   border: 1px solid #ddd;
   border-radius: 6px;
