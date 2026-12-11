@@ -4,11 +4,27 @@
 
 let tasks = [];
 let nextId = 1;
+let filter = 'all'; // 'all'（すべて） / 'active'（未完了） / 'done'（完了済み）
 
 const form = document.getElementById('add-form');
 const input = document.getElementById('task-input');
 const list = document.getElementById('task-list');
 const count = document.getElementById('count');
+const filterButtons = document.querySelectorAll('.filter-button');
+
+filterButtons.forEach((button) => {
+  button.addEventListener('click', () => {
+    filter = button.dataset.filter;
+    render();
+  });
+});
+
+// 今のフィルタに合うタスクだけを返す
+function getVisibleTasks() {
+  if (filter === 'active') return tasks.filter((t) => !t.done);
+  if (filter === 'done') return tasks.filter((t) => t.done);
+  return tasks;
+}
 
 form.addEventListener('submit', (event) => {
   event.preventDefault();
@@ -24,7 +40,23 @@ form.addEventListener('submit', (event) => {
 function render() {
   list.innerHTML = '';
 
-  tasks.forEach((task) => {
+  // 選ばれているフィルタボタンにだけ is-active を付ける
+  filterButtons.forEach((button) => {
+    const isActive = button.dataset.filter === filter;
+    button.classList.toggle('is-active', isActive);
+    button.setAttribute('aria-pressed', String(isActive));
+  });
+
+  const visibleTasks = getVisibleTasks();
+
+  if (tasks.length > 0 && visibleTasks.length === 0) {
+    const empty = document.createElement('li');
+    empty.className = 'empty';
+    empty.textContent = '該当するタスクはありません';
+    list.appendChild(empty);
+  }
+
+  visibleTasks.forEach((task) => {
     const li = document.createElement('li');
     if (task.done) li.classList.add('done');
 
