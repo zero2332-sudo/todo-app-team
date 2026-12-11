@@ -4,46 +4,54 @@
 
 let tasks = [];
 let nextId = 1;
+let keyword = "";
 
-const form = document.getElementById('add-form');
-const input = document.getElementById('task-input');
-const list = document.getElementById('task-list');
-const count = document.getElementById('count');
+const searchInput = document.getElementById("search-input");
+searchInput.addEventListener("input", () => {
+  keyword = searchInput.value;
+  render();
+});
 
-form.addEventListener('submit', (event) => {
+const form = document.getElementById("add-form");
+const input = document.getElementById("task-input");
+const list = document.getElementById("task-list");
+const count = document.getElementById("count");
+
+form.addEventListener("submit", (event) => {
   event.preventDefault();
   const title = input.value.trim();
   if (!title) return;
 
   tasks.push({ id: nextId, title: title, done: false });
   nextId += 1;
-  input.value = '';
+  input.value = "";
   render();
 });
 
 function render() {
-  list.innerHTML = '';
+  list.innerHTML = "";
 
-  tasks.forEach((task) => {
-    const li = document.createElement('li');
-    if (task.done) li.classList.add('done');
+  const visibleTasks = tasks.filter((task) => task.title.includes(keyword));
+  visibleTasks.forEach((task) => {
+    const li = document.createElement("li");
+    if (task.done) li.classList.add("done");
 
-    const checkbox = document.createElement('input');
-    checkbox.type = 'checkbox';
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
     checkbox.checked = task.done;
-    checkbox.addEventListener('change', () => {
+    checkbox.addEventListener("change", () => {
       task.done = checkbox.checked;
       render();
     });
 
-    const span = document.createElement('span');
-    span.className = 'task-text';
+    const span = document.createElement("span");
+    span.className = "task-text";
     span.textContent = task.title;
 
-    const deleteButton = document.createElement('button');
-    deleteButton.className = 'delete-button';
-    deleteButton.textContent = '削除';
-    deleteButton.addEventListener('click', () => {
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "delete-button";
+    deleteButton.textContent = "削除";
+    deleteButton.addEventListener("click", () => {
       tasks = tasks.filter((t) => t.id !== task.id);
       render();
     });
