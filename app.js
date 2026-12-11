@@ -12,6 +12,7 @@ let nextId = tasks.length > 0
 
 let filter = 'all'; // 'all'（すべて） / 'active'（未完了） / 'done'（完了済み）
 let editingId = null; // 編集中のタスクのID（編集していないときは null）
+let keyword = ''; // 検索の文字
 
 const form = document.getElementById('add-form');
 const input = document.getElementById('task-input');
@@ -19,6 +20,12 @@ const dueDateInput = document.getElementById('due-date-input');
 const list = document.getElementById('task-list');
 const count = document.getElementById('count');
 const filterButtons = document.querySelectorAll('.filter-button');
+const searchInput = document.getElementById('search-input');
+
+searchInput.addEventListener('input', () => {
+  keyword = searchInput.value;
+  render();
+});
 
 filterButtons.forEach((button) => {
   button.addEventListener('click', () => {
@@ -27,11 +34,13 @@ filterButtons.forEach((button) => {
   });
 });
 
-// 今のフィルタに合うタスクだけを返す
+// 今のフィルタと検索の両方に合うタスクだけを返す
 function getVisibleTasks() {
-  if (filter === 'active') return tasks.filter((t) => !t.done);
-  if (filter === 'done') return tasks.filter((t) => t.done);
-  return tasks;
+  return tasks.filter((t) => {
+    if (filter === 'active' && t.done) return false;
+    if (filter === 'done' && !t.done) return false;
+    return t.title.includes(keyword);
+  });
 }
 
 form.addEventListener('submit', (event) => {
@@ -84,6 +93,10 @@ function render() {
   sortedTasks.forEach((task) => {
     const li = document.createElement('li');
     if (task.done) li.classList.add('done');
+    // 期限を過ぎた未完了タスクを強調する（日付は YYYY-MM-DD の文字列で比べる）
+    const now = new Date();
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    if (!task.done && task.dueDate && task.dueDate < today) li.classList.add('overdue');
 
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
