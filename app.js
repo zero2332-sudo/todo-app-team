@@ -1,8 +1,6 @@
-
- // かんたんTODOアプリ
+// かんたんTODOアプリ
 // 授業用の出発点です。わざとシンプルに作ってあります。
 // 改善は GitHub の Issue を1つずつ担当して進めてください。
-
 
 // 保存されたタスクを読み込む
 let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
@@ -12,6 +10,7 @@ let nextId = tasks.length > 0
   ? Math.max(...tasks.map(task => task.id)) + 1
   : 1;
 
+let filter = 'all'; // 'all'（すべて） / 'active'（未完了） / 'done'（完了済み）
 let editingId = null; // 編集中のタスクのID（編集していないときは null）
 
 const form = document.getElementById('add-form');
