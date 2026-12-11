@@ -2,14 +2,37 @@
 // 授業用の出発点です。わざとシンプルに作ってあります。
 // 改善は GitHub の Issue を1つずつ担当して進めてください。
 
-let tasks = [];
-let nextId = 1;
+// 保存されたタスクを読み込む
+let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+
+// IDが重複しないようにする
+let nextId = tasks.length > 0
+  ? Math.max(...tasks.map(task => task.id)) + 1
+  : 1;
+
+let filter = 'all'; // 'all'（すべて） / 'active'（未完了） / 'done'（完了済み）
+let editingId = null; // 編集中のタスクのID（編集していないときは null）
 
 const form = document.getElementById('add-form');
 const input = document.getElementById('task-input');
 const dueDateInput = document.getElementById('due-date-input');
 const list = document.getElementById('task-list');
 const count = document.getElementById('count');
+const filterButtons = document.querySelectorAll('.filter-button');
+
+filterButtons.forEach((button) => {
+  button.addEventListener('click', () => {
+    filter = button.dataset.filter;
+    render();
+  });
+});
+
+// 今のフィルタに合うタスクだけを返す
+function getVisibleTasks() {
+  if (filter === 'active') return tasks.filter((t) => !t.done);
+  if (filter === 'done') return tasks.filter((t) => t.done);
+  return tasks;
+}
 
 form.addEventListener('submit', (event) => {
   event.preventDefault();
@@ -29,6 +52,9 @@ form.addEventListener('submit', (event) => {
 });
 
 function render() {
+  // タスクをlocalStorageに保存する
+  localStorage.setItem('tasks', JSON.stringify(tasks));
+
   list.innerHTML = '';
 
   const sortedTasks = [...tasks].sort((a, b) => {
@@ -50,9 +76,52 @@ function render() {
       render();
     });
 
-    const span = document.createElement('span');
-    span.className = 'task-text';
-    span.textContent = task.title;
+    // 編集中のタスクは <input>、それ以外は <span> でタイトルを表示する
+    let titleElement;
+    let editButton;
+
+    if (task.id === editingId) {
+      const editInput = document.createElement('input');
+      editInput.type = 'text';
+      editInput.className = 'edit-input';
+      editInput.value = task.title;
+
+      const save = () => {
+        const newTitle = editInput.value.trim();
+        if (newTitle) task.title = newTitle; // 空文字なら保存しない（元のタイトルのまま）
+        editingId = null;
+        render();
+      };
+
+      editInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') save();
+        if (event.key === 'Escape') {
+          editingId = null; // キャンセル
+          render();
+        }
+      });
+
+      editButton = document.createElement('button');
+      editButton.className = 'edit-button';
+      editButton.textContent = '保存';
+      editButton.addEventListener('click', save);
+
+      titleElement = editInput;
+    } else {
+      const span = document.createElement('span');
+      span.className = 'task-text';
+      span.textContent = task.title;
+
+      editButton = document.createElement('button');
+      editButton.className = 'edit-button';
+      editButton.textContent = '編集';
+      editButton.addEventListener('click', () => {
+        editingId = task.id;
+        render();
+      });
+
+      titleElement = span;
+    }
 
     const dueDate = document.createElement('span');
     dueDate.className = 'due-date';
@@ -63,12 +132,17 @@ function render() {
     deleteButton.textContent = '削除';
     deleteButton.addEventListener('click', () => {
       tasks = tasks.filter((t) => t.id !== task.id);
+      if (editingId === task.id) editingId = null;
       render();
     });
 
     li.append(checkbox, span, dueDate, deleteButton);
     list.appendChild(li);
   });
+
+  // 編集中の入力欄にカーソルを合わせる
+  const activeInput = list.querySelector('.edit-input');
+  if (activeInput) activeInput.focus();
 
   const doneCount = tasks.filter((t) => t.done).length;
   count.textContent = `タスク：${tasks.length}件 ／ 完了：${doneCount}件`;
