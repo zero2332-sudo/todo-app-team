@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>かんたんTODOアプリ</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <h1>かんたんTODOアプリ</h1>
+    <p class="description">やることを追加して、終わったらチェックするだけのシンプルなアプリです。</p>
+
+    <form id="add-form" class="add-form">
+      <input id="task-input" type="text" placeholder="やることを入力してください" required>
+      <button type="submit">追加</button>
+    </form>
+
+    <p id="count" class="count">タスク：0件 ／ 完了：0件</p>
+
+    <ul id="task-list" class="task-list"></ul>
+
+    <p class="note">※ このアプリは授業用の出発点です。改善案は GitHub の Issue を見てください。</p>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
